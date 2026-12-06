@@ -1,3 +1,4 @@
+mod pq_update;
 mod archive_engine;
 mod audio_engine;
 mod commands;
@@ -22,6 +23,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .invoke_handler(tauri::generate_handler![
+            crate::pq_update::update_verify_pq,
             commands::convert_file,
             commands::get_formats_for_extension,
             commands::merge_images_to_pdf,

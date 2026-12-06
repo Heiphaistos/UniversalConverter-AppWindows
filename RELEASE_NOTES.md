@@ -2,6 +2,10 @@
 
 ---
 
+## v1.19.0 — 2026-12-06
+
+- Mises à jour post-quantiques : le manifeste `latest.json` porte une signature ML-DSA-65 en plus de la signature minisign ; l'appli refuse une mise à jour sans les deux. Les anciennes versions continuent de se mettre à jour.
+
 ## v1.18.0 — 2026-11-04
 
 - Sécurité des dépendances : calamine 0.38 (RUSTSEC-2026-0436), tauri-plugin-updater 2.14.1, epub 2.1.6 et rust_xlsxwriter 0.102 retirent les versions vulnérables de `zip` (21 → 8 alertes ; restent `zip` 0.6.6/8.6.0 via epub-builder et docx-rs, sans correctif amont, extraction jamais utilisée).

@@ -2,6 +2,7 @@
 // manifeste latest.json (clé publique dans tauri.conf.json), télécharge
 // l'installeur et le lance en mode passif ; relaunch() redémarre l'application.
 import { check } from "@tauri-apps/plugin-updater";
+import { invoke } from "@tauri-apps/api/core";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { ask, message } from "@tauri-apps/plugin-dialog";
 
@@ -38,6 +39,8 @@ export async function checkForUpdate(
   }
   try {
     const update = await check();
+    // Signature post-quantique (ML-DSA-65) du manifeste : refus sans elle (voir pq_update.rs).
+    if (update) await invoke("update_verify_pq", { raw: update.rawJson });
     if (!update) {
       if (!silent) await message("Universal Converter est à jour.", { title: "Mise à jour" });
       return false;
