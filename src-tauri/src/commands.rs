@@ -921,11 +921,14 @@ pub async fn watermark_archive_pack(
     let fmt = output_format.to_lowercase();
     let out = watermark_output_path(&input_path, &fmt, output_dir, output_name)?;
     let tmp = std::env::temp_dir();
-    // Seuls les fichiers extraits ou produits dans le dossier temporaire sont emballés.
+    let tmp = tmp.canonicalize().unwrap_or(tmp);
+    // Seuls les fichiers extraits (uc_…_wmdir.tmp) ou produits (unique_tmp : uc_…) par l'appli sont emballés,
+    // pas n'importe quel fichier du dossier temporaire.
     for e in &entries {
         let ok = std::path::Path::new(&e.path)
             .canonicalize()
-            .map(|p| p.starts_with(tmp.canonicalize().unwrap_or_else(|_| tmp.clone())))
+            .ok()
+            .and_then(|p| p.strip_prefix(&tmp).ok().and_then(|r| r.components().next()).map(|c| c.as_os_str().to_string_lossy().starts_with("uc_")))
             .unwrap_or(false);
         if !ok {
             return Err(format!("Entrée hors du dossier de travail refusée : {}", e.path));
